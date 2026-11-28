@@ -31,8 +31,8 @@ export const operatorSchema = z.object({
         .string()
         .trim()
         .regex(
-            /^(09\d{9}|\+639\d{9})$/,
-            "Contact number must be a valid Php mobile number",
+            /^09\d{9}$/,
+            "Contact number must be 11 digits (e.g. 09171234567).",
         ),
 
     email: z

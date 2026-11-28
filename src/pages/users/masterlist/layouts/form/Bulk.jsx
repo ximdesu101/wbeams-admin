@@ -131,10 +131,10 @@ const Bulk = ({ onChange, onSuccess }) => {
         <Card>
             <CardHeader>
                 <CardTitle>
-                    User Masterlist Bulk Upload
+                    Recipient Masterlist Bulk Upload
                 </CardTitle>
                 <CardDescription>
-                    Upload an Excel file to import users at once.
+                    Upload an Excel file to import recipients at once.
                 </CardDescription>
             </CardHeader>
             <Separator />

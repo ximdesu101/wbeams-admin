@@ -11,3 +11,8 @@ export const getReportStats = async () => {
     const response = await api.get("/admin/reports/stats");
     return response.data;
 };
+
+export const getReportAnalyticsData = async () => {
+    const response = await api.get("/admin/reports/analytics");
+    return response.data;
+};

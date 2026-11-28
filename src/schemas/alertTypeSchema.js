@@ -11,6 +11,6 @@ export const alertTypeSchema = z.object({
     severity: z.enum(["low", "medium", "high", "critical"], {
         errorMap: () => ({ message: "Select a valid severity level" }),
     }),
-    icon: z.string().min(1, "Select an icon"),
-    color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color must be a valid hex code"),
+    icon: z.string().optional(),
+    color: z.string().optional(),
 });

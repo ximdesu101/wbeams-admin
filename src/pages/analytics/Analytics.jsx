@@ -11,6 +11,8 @@ import {
     UsersRound
 } from "lucide-react";
 import Alert from "./alerts/Alert";
+import Operator from "./operators/Operator";
+import User from "./users/User";
 
 const Analytics = () => {
     const navigate = useNavigate();
@@ -55,7 +57,7 @@ const Analytics = () => {
 
                 <TabsTrigger value="user">
                     <UsersRound />
-                    User Reports
+                    Recipient Reports
                 </TabsTrigger>
             </TabsList>
 
@@ -64,11 +66,11 @@ const Analytics = () => {
             </TabsContent>
 
             <TabsContent value="operator">
-                <h1>This is operator content</h1>
+                <Operator />
             </TabsContent>
 
             <TabsContent value="user">
-                <h1>This is user content</h1>
+                <User />
             </TabsContent>
         </Tabs>
     );

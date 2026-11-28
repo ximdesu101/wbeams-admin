@@ -46,6 +46,8 @@ import MasterlistEditForm from "./MasterlistEditForm"
 import MasterlistDeleteDialog from "./MasterlistDeleteDialog"
 
 import { formatDate } from "@/lib/formatDate"
+import { formatAddress } from "@/lib/psgc"
+import { formatFullName } from "@/lib/utils"
 import { getMasterlists } from "@/services/masterlistService"
 
 const tabToRole = {
@@ -57,22 +59,22 @@ const tabToRole = {
 const tableColumns = {
     student: [
         "ID Number",
-        "First Name",
-        "Last Name",
+        "Name",
+        "Address",
         "Program",
         "Year",
         "Uploaded At",
     ],
     faculty: [
         "ID Number",
-        "First Name",
-        "Last Name",
+        "Name",
+        "Address",
         "Uploaded At",
     ],
     staff: [
         "ID Number",
-        "First Name",
-        "Last Name",
+        "Name",
+        "Address",
         "Uploaded At",
     ],
 }
@@ -195,7 +197,7 @@ const MasterlistTable = () => {
                             }
                         >
                             <PlusCircle />
-                            Add Users
+                            Add Recipients
                         </Button>
                     </div>
                 </div>
@@ -241,11 +243,11 @@ const MasterlistTable = () => {
                                         </TableCell>
 
                                         <TableCell>
-                                            {user.first_name}
+                                            {formatFullName(user)}
                                         </TableCell>
 
                                         <TableCell>
-                                            {user.last_name}
+                                            {formatAddress(user.address) || "---"}
                                         </TableCell>
 
                                         {role === "student" && (

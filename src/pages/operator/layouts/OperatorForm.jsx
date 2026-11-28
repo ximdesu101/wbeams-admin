@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -197,10 +196,15 @@ const OperatorForm = ({ open, onOpenChange, onSuccess }) => {
                       id={field.name}
                       type="text"
                       inputMode="numeric"
+                      maxLength={11}
                       placeholder="09123456789"
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value.replace(/\D/g, ""))}
+                      onChange={(e) =>
+                        field.handleChange(
+                          e.target.value.replace(/\D/g, "").slice(0, 11)
+                        )
+                      }
                       disabled={createOperatorMutation.isPending}
                       aria-invalid={!field.state.meta.isValid}
                     />

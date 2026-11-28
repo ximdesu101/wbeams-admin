@@ -46,3 +46,17 @@ export const getGeographicSummary = async () => {
     const response = await api.get(`${base}/geographic-summary`);
     return response.data;
 };
+
+export const getOperatorPerformance = async (days, from, to) => {
+    const response = await api.get(`${base}/operator-performance`, {
+        params: { days, from, to },
+    });
+    return response.data;
+};
+
+export const getRecipientPerformance = async (days, from, to) => {
+    const response = await api.get(`${base}/recipient-performance`, {
+        params: { days, from, to },
+    });
+    return response.data;
+};

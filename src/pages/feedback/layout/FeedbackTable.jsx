@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
     InputGroup,
     InputGroupAddon,
@@ -38,8 +39,9 @@ import {
     ThumbsDown,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import { formatDate } from "@/lib/formatDate";
-import { getFeedback } from "@/services/feedbackService";
+import { getFeedback, toggleFeedbackFeatured } from "@/services/feedbackService";
 
 const PAGE_SIZE = 10;
 
@@ -65,6 +67,7 @@ const FeedbackTable = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [typeFilter, setTypeFilter] = useState("all");
     const [currentPage, setCurrentPage] = useState(1);
+    const queryClient = useQueryClient();
 
     useEffect(() => {
         const timeout = setTimeout(() => {
@@ -83,6 +86,19 @@ const FeedbackTable = () => {
             }),
         placeholderData: (previous) => previous,
         staleTime: 15_000,
+    });
+
+    const featureMutation = useMutation({
+        mutationFn: ({ type, id }) => toggleFeedbackFeatured(type, id),
+        onSuccess: (result) => {
+            queryClient.invalidateQueries({ queryKey: ["feedback-list"] });
+            toast.success(result?.message || "Testimonial selection updated.");
+        },
+        onError: (error) => {
+            toast.error(
+                error.response?.data?.message || "Failed to update testimonial selection."
+            );
+        },
     });
 
     const items = data?.data ?? [];
@@ -142,7 +158,17 @@ const FeedbackTable = () => {
         if (item.rating != null) {
             return (
                 <div className="flex items-center gap-1">
-                    <Star className="size-4 fill-current text-amber-500" />
+                    <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                                key={star}
+                                className={`size-3.5 ${star <= item.rating
+                                    ? "fill-amber-500 text-amber-500"
+                                    : "text-muted-foreground"
+                                }`}
+                            />
+                        ))}
+                    </div>
                     <span>{item.rating}/5</span>
                 </div>
             );
@@ -191,6 +217,9 @@ const FeedbackTable = () => {
                             </SelectContent>
                         </Select>
                     </div>
+                    <p className="text-xs text-muted-foreground">
+                        Toggle Testimonial to feature rated feedback on the landing page.
+                    </p>
                 </div>
 
                 {/* Table Section */}
@@ -204,12 +233,13 @@ const FeedbackTable = () => {
                                 <TableHead>Rating</TableHead>
                                 <TableHead>Comment</TableHead>
                                 <TableHead>Submitted At</TableHead>
+                                <TableHead>Testimonial</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {isLoading ? (
                                 <TableRow>
-                                    <TableCell colSpan={6}>
+                                    <TableCell colSpan={7}>
                                         <div className="flex flex-col items-center justify-center text-muted-foreground">
                                             <Loader className="size-5 animate-spin" />
                                             <p>Loading feedback...</p>
@@ -218,7 +248,7 @@ const FeedbackTable = () => {
                                 </TableRow>
                             ) : isError ? (
                                 <TableRow>
-                                    <TableCell colSpan={6}>
+                                    <TableCell colSpan={7}>
                                         <div className="flex flex-col items-center justify-center text-muted-foreground">
                                             <CircleSlash />
                                             <p>Failed to load feedback</p>
@@ -246,11 +276,37 @@ const FeedbackTable = () => {
                                         <TableCell>
                                             {formatDate(feedback.submittedAt)}
                                         </TableCell>
+                                        <TableCell>
+                                            {feedback.type === "alert" ||
+                                            !feedback.comment?.trim() ||
+                                            Number(feedback.rating) < 1 ||
+                                            Number(feedback.rating) > 5 ? (
+                                                <span className="text-xs text-muted-foreground">
+                                                    Not eligible
+                                                </span>
+                                            ) : (
+                                                <Switch
+                                                    checked={Boolean(feedback.isFeatured)}
+                                                    onCheckedChange={() =>
+                                                        featureMutation.mutate({
+                                                            type: feedback.type,
+                                                            id: feedback.id,
+                                                        })
+                                                    }
+                                                    disabled={featureMutation.isPending}
+                                                    aria-label={
+                                                        feedback.isFeatured
+                                                            ? "Remove from testimonials"
+                                                            : "Show in testimonials"
+                                                    }
+                                                />
+                                            )}
+                                        </TableCell>
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={6}>
+                                    <TableCell colSpan={7}>
                                         <div className="flex flex-col items-center justify-center text-muted-foreground">
                                             <CircleSlash />
                                             <p>No feedback found</p>

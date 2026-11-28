@@ -26,3 +26,13 @@ export const getFeedbackById = async (type, id) => {
     const response = await api.get(`/admin/feedback/${type}/${id}`);
     return response.data;
 };
+
+/**
+ * Select or unselect rated feedback for the public testimonials.
+ * @param {"operator"|"system"} type
+ * @param {number} id
+ */
+export const toggleFeedbackFeatured = async (type, id) => {
+    const response = await api.patch(`/admin/feedback/${type}/${id}/feature`);
+    return response.data;
+};

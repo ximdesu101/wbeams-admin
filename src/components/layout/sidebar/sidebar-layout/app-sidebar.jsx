@@ -44,12 +44,12 @@ const navMain = [
         ],
     },
     {
-        title: "User Management",
+        title: "Recipients Management",
         url: "#",
         icon: Users,
         items: [
-            { title: "Registered Users", url: "/recipients" },
-            { title: "User Masterlist", url: "/user-masterlist" },
+            { title: "Registered Recipient", url: "/recipients" },
+            { title: "Recipient Masterlist", url: "/user-masterlist" },
         ],
     },
     { title: "Operator Management", url: "/operator", icon: UserRoundCog },

@@ -46,8 +46,10 @@ import {
     Save
 } from "lucide-react";
 import { input_class, icon_class } from "@/components/styles/constant/constants";
+import AddressFields from "@/components/form/AddressFields";
 import { masterlistSchema } from "@/schemas/masterlistSchema";
 import { zodFieldValidator } from "@/lib/validators";
+import { emptyAddress } from "@/lib/psgc";
 import { createMasterlist } from "@/services/masterlistService";
 
 const Manual = () => {
@@ -64,7 +66,8 @@ const Manual = () => {
             const errors = err.response?.data?.errors;
             if (errors) {
                 Object.entries(errors).forEach(([key, messages]) => {
-                    form.setFieldMeta(key, (meta) => ({
+                    const fieldName = key.startsWith("address") ? "address" : key;
+                    form.setFieldMeta(fieldName, (meta) => ({
                         ...meta,
                         errorMap: { onSubmit: messages[0] },
                     }));
@@ -79,7 +82,9 @@ const Manual = () => {
         defaultValues: {
             id_number: "",
             first_name: "",
+            middle_name: "",
             last_name: "",
+            address: emptyAddress(),
             role: "student",
             student_program: "",
             student_year: "",
@@ -109,10 +114,10 @@ const Manual = () => {
         <Card>
             <CardHeader>
                 <CardTitle>
-                    User Masterlist Form
+                    Recipient Masterlist Form
                 </CardTitle>
                 <CardDescription>
-                    Fill out the form below to add a new Users to the Masterlist Database.
+                    Fill out the form below to add a new Recipients to the Masterlist Database.
                 </CardDescription>
             </CardHeader>
             <Separator />
@@ -124,7 +129,7 @@ const Manual = () => {
                     >
                         {(field) => (
                             <Field data-invalid={!field.state.meta.isValid}>
-                                <FieldLabel htmlFor={field.name}>User ID</FieldLabel>
+                                <FieldLabel htmlFor={field.name}>Recipient ID</FieldLabel>
                                 <InputGroup>
                                     <InputGroupInput
                                         id={field.name}
@@ -143,7 +148,7 @@ const Manual = () => {
                         )}
                     </form.Field>
 
-                    <FieldGroup className="grid grid-cols-2">
+                    <FieldGroup className="grid grid-cols-3">
                         <form.Field
                             name="first_name"
                             validators={{ onBlur: zodFieldValidator(masterlistSchema.shape.first_name) }}
@@ -156,6 +161,31 @@ const Manual = () => {
                                             id={field.name}
                                             type="text"
                                             placeholder="Juan"
+                                            value={field.state.value}
+                                            onBlur={field.handleBlur}
+                                            onChange={(e) => field.handleChange(e.target.value)}
+                                            disabled={createMasterlistMutation.isPending}
+                                            aria-invalid={!field.state.meta.isValid}
+                                        />
+                                        <InputGroupAddon><UserRoundPen /></InputGroupAddon>
+                                    </InputGroup>
+                                    <FieldError errors={field.state.meta.errors.map((message) => ({ message }))} />
+                                </Field>
+                            )}
+                        </form.Field>
+
+                        <form.Field
+                            name="middle_name"
+                            validators={{ onBlur: zodFieldValidator(masterlistSchema.shape.middle_name) }}
+                        >
+                            {(field) => (
+                                <Field data-invalid={!field.state.meta.isValid}>
+                                    <FieldLabel htmlFor={field.name}>Middle Name</FieldLabel>
+                                    <InputGroup>
+                                        <InputGroupInput
+                                            id={field.name}
+                                            type="text"
+                                            placeholder="M."
                                             value={field.state.value}
                                             onBlur={field.handleBlur}
                                             onChange={(e) => field.handleChange(e.target.value)}
@@ -212,7 +242,7 @@ const Manual = () => {
                     >
                         {(field) => (
                             <Field data-invalid={!field.state.meta.isValid}>
-                                <Label>Select User Role</Label>
+                                <Label>Select Recipient Role</Label>
                                 <div className="rounded-md border border-border bg-secondary px-3 py-2">
                                     <RadioGroup
                                         value={field.state.value}
@@ -323,6 +353,27 @@ const Manual = () => {
                             )}
                         </form.Subscribe>
                     </FieldGroup>
+
+                    <form.Field
+                        name="address"
+                        validators={{
+                            onBlur: zodFieldValidator(masterlistSchema.shape.address),
+                        }}
+                    >
+                        {(field) => (
+                            <Field data-invalid={!field.state.meta.isValid}>
+                                <FieldLabel>Complete Address</FieldLabel>
+                                <AddressFields
+                                    idPrefix="create-address"
+                                    value={field.state.value}
+                                    onChange={field.handleChange}
+                                    onBlur={field.handleBlur}
+                                    disabled={createMasterlistMutation.isPending}
+                                    errors={field.state.meta.errors.map((message) => ({ message }))}
+                                />
+                            </Field>
+                        )}
+                    </form.Field>
                 </FieldGroup>
             </CardContent>
             <CardFooter className="justify-end mt-auto">
@@ -345,7 +396,7 @@ const Manual = () => {
                                 ) : (
                                     <>
                                         <Save className="w-5 h-5" />
-                                        Submit User
+                                        Submit Recipient
                                     </>
                                 )}
                             </Button>

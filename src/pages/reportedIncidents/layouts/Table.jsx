@@ -28,14 +28,7 @@ import {
     TableHeader,
     TableRow
 } from "@/components/ui/table";
-import {
-    Pagination,
-    PaginationContent,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious
-} from "@/components/ui/pagination";
+import TablePagination from "@/components/common/TablePagination";
 import {
     Search,
     CircleSlash,
@@ -245,71 +238,12 @@ const ReportTable = () => {
                 </Table>
                 <Separator />
                 {/* Pagination */}
-                <div className="flex items-center justify-end px-2 py-2">
-                    <div className="flex-1 text-sm text-muted-foreground">
-                        Page {currentPage} of {lastPage}
-                    </div>
-                    <div>
-                        <Pagination>
-                            <PaginationContent>
-                                <PaginationItem>
-                                    <PaginationPrevious
-                                        onClick={() =>
-                                            handlePageChange(currentPage - 1)
-                                        }
-                                        className={
-                                            currentPage === 1
-                                                ? "pointer-events-none opacity-50"
-                                                : "cursor-pointer"
-                                        }
-                                    />
-                                </PaginationItem>
-                                {Array.from(
-                                    { length: lastPage },
-                                    (_, index) => index + 1
-                                ).map((page) => {
-                                    const shouldShow =
-                                        page === 1 ||
-                                        page === lastPage ||
-                                        (page >= currentPage - 1 &&
-                                            page <= currentPage + 1);
-                                    if (!shouldShow) {
-                                        return null;
-                                    }
-                                    return (
-                                        <PaginationItem key={page}>
-                                            <PaginationLink
-                                                onClick={() =>
-                                                    handlePageChange(page)
-                                                }
-                                                isActive={
-                                                    currentPage === page
-                                                }
-                                                className="cursor-pointer"
-                                            >
-                                                {page}
-                                            </PaginationLink>
-                                        </PaginationItem>
-                                    );
-                                })}
-                                <PaginationItem>
-                                    <PaginationNext
-                                        onClick={() =>
-                                            handlePageChange(
-                                                currentPage + 1
-                                            )
-                                        }
-                                        className={
-                                            currentPage === lastPage
-                                                ? "pointer-events-none opacity-50"
-                                                : "cursor-pointer"
-                                        }
-                                    />
-                                </PaginationItem>
-                            </PaginationContent>
-                        </Pagination>
-                    </div>
-                </div>
+                <TablePagination
+                    currentPage={currentPage}
+                    lastPage={lastPage}
+                    onPageChange={handlePageChange}
+                    total={meta.total}
+                />
             </div>
         </div>
     );

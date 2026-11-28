@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -44,72 +44,15 @@ import {
 } from "@/components/ui/select";
 import {
     Siren,
-    Flame,
-    CloudLightning,
-    HeartPulse,
-    ShieldAlert,
-    Zap,
-    Building2,
-    Trees,
-    Wind,
-    Waves,
-    Mountain,
-    Activity,
-    Bandage,
-    FlaskConical,
-    Skull,
-    Bomb,
-    Cloud,
-    Droplets,
-    Plug,
-    Check,
     Plus,
     Trash2,
     GripVertical,
-    ArrowLeft,
 } from "lucide-react";
 import { alertTypeSchema } from "@/schemas/alertTypeSchema";
 import { zodFieldValidator } from "@/lib/validators";
 import { normalizeList } from "@/lib/utils";
 import { getEmergencyCategories } from "@/services/EmergencyCategoryService";
 import { createAlertType, updateAlertType } from "@/services/alertTypeService";
-
-// ── Icon / colour maps ──────────────────────────────────────────────────────
-const iconMap = {
-    Flame,
-    CloudLightning,
-    HeartPulse,
-    ShieldAlert,
-    Zap,
-    Building2,
-    Trees,
-    Wind,
-    Waves,
-    Mountain,
-    Activity,
-    Bandage,
-    FlaskConical,
-    Skull,
-    Bomb,
-    Cloud,
-    Droplets,
-    Plug,
-};
-
-const colorMap = [
-    "#ef4444",
-    "#f97316",
-    "#f59e0b",
-    "#eab308",
-    "#22c55e",
-    "#14b8a6",
-    "#0ea5e9",
-    "#6366f1",
-    "#8b5cf6",
-    "#ec4899",
-    "#64748b",
-    "#0f172a",
-];
 
 const AlertForm = () => {
     const navigate = useNavigate();
@@ -121,14 +64,6 @@ const AlertForm = () => {
         ? String(state.categoryId)
         : null;
     const isEditing = Boolean(editingAlertType);
-
-    const iconOptions = Object.keys(iconMap);
-    const [selectedIcon, setSelectedIcon] = useState(
-        editingAlertType?.icon ?? iconOptions[0]
-    );
-    const [selectedColor, setSelectedColor] = useState(
-        editingAlertType?.color ?? colorMap[0]
-    );
 
     const [instructions, setInstructions] = useState(() => {
         const saved = editingAlertType?.response_instructions;
@@ -198,8 +133,6 @@ const AlertForm = () => {
         onSubmit: async ({ value }) => {
             const payload = {
                 ...value,
-                icon: selectedIcon,
-                color: selectedColor,
                 response_instructions: instructions.filter((s) => s.trim() !== ""),
             };
 
@@ -217,14 +150,7 @@ const AlertForm = () => {
         },
     });
 
-    useEffect(() => {
-        if (editingAlertType?.icon) setSelectedIcon(editingAlertType.icon);
-        if (editingAlertType?.color) setSelectedColor(editingAlertType.color);
-    }, [editingAlertType]);
-
     const isPending = saveAlertTypeMutation.isPending;
-
-    const PreviewIcon = iconMap[selectedIcon] ?? Siren;
 
     return (
         <Card>
@@ -248,16 +174,6 @@ const AlertForm = () => {
                 <CardContent>
                     <FieldGroup>
                         <FieldGroup className="flex flex-row items-end gap-2">
-                            <div
-                                className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border"
-                                style={{ backgroundColor: `${selectedColor}1a` }}
-                            >
-                                <PreviewIcon
-                                    className="h-10 w-10"
-                                    style={{ color: selectedColor }}
-                                />
-                            </div>
-
                             <form.Field
                                 name="name"
                                 validators={{
@@ -457,44 +373,59 @@ const AlertForm = () => {
                                                 value: "low",
                                                 title: "Low",
                                                 description: "Minimal impact",
+                                                dotClass: "bg-green-500",
+                                                selectedClass: "border-green-500/50 bg-green-50 dark:bg-green-500/10",
                                             },
                                             {
                                                 value: "medium",
                                                 title: "Medium",
                                                 description: "Moderate impact",
+                                                dotClass: "bg-yellow-500",
+                                                selectedClass: "border-yellow-500/50 bg-yellow-50 dark:bg-yellow-500/10",
                                             },
                                             {
                                                 value: "high",
                                                 title: "High",
                                                 description: "Serious impact",
+                                                dotClass: "bg-orange-500",
+                                                selectedClass: "border-orange-500/50 bg-orange-50 dark:bg-orange-500/10",
                                             },
                                             {
                                                 value: "critical",
                                                 title: "Critical",
                                                 description: "Immediate danger",
+                                                dotClass: "bg-red-500",
+                                                selectedClass: "border-red-500/50 bg-red-50 dark:bg-red-500/10",
                                             },
-                                        ].map((opt) => (
-                                            <FieldLabel
-                                                key={opt.value}
-                                                htmlFor={`${opt.value}-severity`}
-                                            >
-                                                <Field
-                                                    orientation="horizontal"
-                                                    className="items-center justify-between rounded-md border p-3"
+                                        ].map((opt) => {
+                                            const isSelected = field.state.value === opt.value;
+
+                                            return (
+                                                <FieldLabel
+                                                    key={opt.value}
+                                                    htmlFor={`${opt.value}-severity`}
                                                 >
-                                                    <FieldContent>
-                                                        <FieldTitle>{opt.title}</FieldTitle>
-                                                        <FieldDescription>
-                                                            {opt.description}
-                                                        </FieldDescription>
-                                                    </FieldContent>
-                                                    <RadioGroupItem
-                                                        value={opt.value}
-                                                        id={`${opt.value}-severity`}
-                                                    />
-                                                </Field>
-                                            </FieldLabel>
-                                        ))}
+                                                    <Field
+                                                        orientation="horizontal"
+                                                        className={`items-center justify-between rounded-md border p-3 ${isSelected ? opt.selectedClass : ""}`}
+                                                    >
+                                                        <FieldContent>
+                                                            <FieldTitle className="flex items-center gap-2">
+                                                                <span className={`size-2.5 rounded-full ${opt.dotClass}`} />
+                                                                {opt.title}
+                                                            </FieldTitle>
+                                                            <FieldDescription>
+                                                                {opt.description}
+                                                            </FieldDescription>
+                                                        </FieldContent>
+                                                        <RadioGroupItem
+                                                            value={opt.value}
+                                                            id={`${opt.value}-severity`}
+                                                        />
+                                                    </Field>
+                                                </FieldLabel>
+                                            );
+                                        })}
                                     </RadioGroup>
                                     <FieldError
                                         errors={field.state.meta.errors.map(
@@ -505,64 +436,7 @@ const AlertForm = () => {
                             )}
                         </form.Field>
 
-                        <Field>
-                            <FieldLabel>Icon</FieldLabel>
-                            <Card className="grid grid-cols-18 place-items-center gap-2 p-3 bg-muted/30">
-                                {iconOptions.map((name) => {
-                                    const Icon = iconMap[name];
-                                    const isSelected = name === selectedIcon;
-                                    return (
-                                        <button
-                                            key={name}
-                                            type="button"
-                                            aria-pressed={isSelected}
-                                            aria-label={name}
-                                            disabled={isPending}
-                                            onClick={() => setSelectedIcon(name)}
-                                            className={`flex aspect-square w-full items-center justify-center rounded-md border border-transparent transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${isSelected
-                                                    ? "border-primary/30 bg-accent ring-2 ring-primary ring-offset-1"
-                                                    : ""
-                                                }`}
-                                        >
-                                            <Icon className="h-5 w-5" />
-                                        </button>
-                                    );
-                                })}
-                            </Card>
-                        </Field>
 
-                        <Field>
-                            <FieldLabel>Color</FieldLabel>
-                            <Card className="grid grid-cols-12 place-items-center gap-2 p-3 bg-muted/30">
-                                {colorMap.map((color) => {
-                                    const isSelected = color === selectedColor;
-                                    return (
-                                        <button
-                                            key={color}
-                                            type="button"
-                                            aria-pressed={isSelected}
-                                            aria-label={`Select color ${color}`}
-                                            disabled={isPending}
-                                            onClick={() => setSelectedColor(color)}
-                                            className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 shadow-sm transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                                            style={{
-                                                backgroundColor: color,
-                                                boxShadow: isSelected
-                                                    ? `0 0 0 2px white, 0 0 0 4px ${color}`
-                                                    : undefined,
-                                            }}
-                                        >
-                                            {isSelected && (
-                                                <Check
-                                                    className="h-4 w-4 text-white drop-shadow"
-                                                    strokeWidth={3}
-                                                />
-                                            )}
-                                        </button>
-                                    );
-                                })}
-                            </Card>
-                        </Field>
                     </FieldGroup>
                 </CardContent>
 

@@ -8,33 +8,44 @@ const AuthProtector = () => {
     const validatingRef = useRef(false);
 
     const validateAuth = async () => {
-        if (validatingRef.current) return; 
+        if (validatingRef.current) return true;
         validatingRef.current = true;
 
         const token = localStorage.getItem("token");
         if (!token) {
-            setInvalid(true);
             validatingRef.current = false;
-            return;
+            return false;
         }
 
         try {
             await AdminMe();
+            return true;
         } catch (error) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("admin");
-            setInvalid(true);
+            if (error.response?.status === 401) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("admin");
+                return false;
+            }
+            return true;
         } finally {
             validatingRef.current = false;
         }
     };
 
     useEffect(() => {
-        validateAuth();
+        validateAuth().then((valid) => {
+            if (!valid) {
+                setInvalid(true);
+            }
+        });
 
         const handlePageShow = (event) => {
             if (event.persisted) {
-                validateAuth();
+                validateAuth().then((valid) => {
+                    if (!valid) {
+                        setInvalid(true);
+                    }
+                });
             }
         };
 

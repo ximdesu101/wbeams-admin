@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -36,7 +34,6 @@ import {
 } from "@/components/ui/tabs";
 import {
     Search,
-    View,
     Loader,
     CircleSlash,
     Trash2,
@@ -44,6 +41,8 @@ import {
     CheckCircle2,
 } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
+import { formatAddress } from "@/lib/psgc";
+import { formatFullName } from "@/lib/utils";
 import { getRecipients } from "@/services/recipientService";
 import CardMetrics from "./CardMetrics";
 import RecipientDeleteDialog from "./RecipientDeleteDialog";
@@ -56,7 +55,6 @@ const tabToRole = {
 }
 
 const RecipientTable = () => {
-    const navigate = useNavigate()
     const queryClient = useQueryClient()
 
     const [searchInput, setSearchInput] = useState("")
@@ -68,7 +66,8 @@ const RecipientTable = () => {
 
     const role = tabToRole[selectedTab]
     const isStudentTab = selectedTab === "Student"
-    const columnCount = isStudentTab ? 10 : 8
+    // ID, Name, Address, Email, Contact, Status, Registered At, Action (+ 2 student-only)
+    const columnCount = (isStudentTab ? 2 : 0) + 8
 
     useEffect(() => {
         const timeout = setTimeout(() => {
@@ -151,8 +150,8 @@ const RecipientTable = () => {
                         <TableHeader className="bg-muted">
                             <TableRow>
                                 <TableHead>ID Number</TableHead>
-                                <TableHead>First Name</TableHead>
-                                <TableHead>Last Name</TableHead>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead>Address</TableHead>
                                 <TableHead>Email Address</TableHead>
                                 <TableHead>Contact</TableHead>
 
@@ -194,12 +193,18 @@ const RecipientTable = () => {
                                                 {recipient.id_number}
                                             </TableCell>
                                             <TableCell>
-                                                {recipient.first_name}
+                                                {formatFullName(recipient)}
                                             </TableCell>
-                                            <TableCell>
-                                                {recipient.last_name}
+                                            <TableCell
+                                                className="max-w-[150px] truncate"
+                                                title={formatAddress(recipient.address) || undefined}
+                                            >
+                                                {formatAddress(recipient.address) || "---"}
                                             </TableCell>
-                                            <TableCell>
+                                            <TableCell
+                                                className="max-w-[150px] truncate"
+                                                title={recipient.email}
+                                            >
                                                 {recipient.email}
                                             </TableCell>
                                             <TableCell>

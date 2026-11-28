@@ -1,3 +1,5 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
@@ -11,9 +13,31 @@ import ThemeIcon from "@/components/styles/theme/ThemeIcon"
 import ThemeSwitch from "@/components/styles/theme/ThemeSwitch"
 import ThemeText from "@/components/styles/theme/ThemeText"
 import useDocumentTitle from "@/hooks/useDocumentTitle"
+import { getSettings, toggleMaintenance } from "@/services/settingsService"
 
 const Settings = () => {
     useDocumentTitle("NwSSU Alerts | Settings")
+
+    const queryClient = useQueryClient();
+
+    const { data: settings } = useQuery({
+        queryKey: ["settings"],
+        queryFn: getSettings,
+    });
+
+    const maintenanceMutation = useMutation({
+        mutationFn: (enabled) => toggleMaintenance(enabled),
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: ["settings"] });
+            toast.success(data?.message || "System maintenance setting updated.");
+        },
+        onError: (error) => {
+            toast.error(
+                error.response?.data?.message || "Failed to update system maintenance."
+            );
+        },
+    });
+
     return (
         <>
             <div className="w-full flex gap-4">
@@ -24,7 +48,11 @@ const Settings = () => {
                                 <div className="my-auto"><Wrench className="w-4 h-4"/></div>
                                 <Label>Enable System Maintenance</Label>
                             </div>
-                            <Switch />
+                            <Switch
+                                checked={Boolean(settings?.data?.maintenance_mode)}
+                                onCheckedChange={(checked) => maintenanceMutation.mutate(checked)}
+                                disabled={maintenanceMutation.isPending}
+                            />
                         </CardContent>
                     </Card>
                 </div>

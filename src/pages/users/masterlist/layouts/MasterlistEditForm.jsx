@@ -51,8 +51,10 @@ import {
     input_class,
     icon_class,
 } from "@/components/styles/constant/constants"
+import AddressFields from "@/components/form/AddressFields"
 import { masterlistSchema } from "@/schemas/masterlistSchema"
 import { zodFieldValidator } from "@/lib/validators"
+import { emptyAddress, normalizeAddress } from "@/lib/psgc"
 import { updateMasterlist } from "@/services/masterlistService"
 
 const MasterlistEditForm = ({
@@ -82,7 +84,8 @@ const MasterlistEditForm = ({
 
             if (errors) {
                 Object.entries(errors).forEach(([key, messages]) => {
-                    form.setFieldMeta(key, (meta) => ({
+                    const fieldName = key.startsWith("address") ? "address" : key
+                    form.setFieldMeta(fieldName, (meta) => ({
                         ...meta,
                         errorMap: {
                             onSubmit: messages[0],
@@ -103,7 +106,9 @@ const MasterlistEditForm = ({
         defaultValues: {
             id_number: "",
             first_name: "",
+            middle_name: "",
             last_name: "",
+            address: emptyAddress(),
             role: "student",
             student_program: "",
             student_year: "",
@@ -150,17 +155,19 @@ const MasterlistEditForm = ({
         form.reset({
             id_number: masterlist.id_number || "",
             first_name: masterlist.first_name || "",
+            middle_name: masterlist.middle_name || "",
             last_name: masterlist.last_name || "",
+            address: normalizeAddress(masterlist.address),
             role: masterlist.role || "student",
             student_program: masterlist.student_program || "",
             student_year: masterlist.student_year || "",
         })
-    }, [masterlist])
+    }, [masterlist, form])
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
-                className="sm:max-w-sm"
+                className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
                 onInteractOutside={(event) => event.preventDefault()}
             >
                 <form
@@ -233,7 +240,7 @@ const MasterlistEditForm = ({
                             )}
                         </form.Field>
 
-                        <FieldGroup className="grid grid-cols-2">
+                        <FieldGroup className="grid grid-cols-3">
                             <form.Field
                                 name="first_name"
                                 validators={{
@@ -256,6 +263,56 @@ const MasterlistEditForm = ({
                                             <InputGroupInput
                                                 id={field.name}
                                                 type="text"
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={(event) =>
+                                                    field.handleChange(
+                                                        event.target.value
+                                                    )
+                                                }
+                                                disabled={
+                                                    updateMasterlistMutation.isPending
+                                                }
+                                                aria-invalid={
+                                                    !field.state.meta.isValid
+                                                }
+                                            />
+
+                                            <InputGroupAddon>
+                                                <UserRoundPen />
+                                            </InputGroupAddon>
+                                        </InputGroup>
+
+                                        <FieldError
+                                            errors={field.state.meta.errors.map(
+                                                (message) => ({ message })
+                                            )}
+                                        />
+                                    </Field>
+                                )}
+                            </form.Field>
+
+                            <form.Field
+                                name="middle_name"
+                                validators={{
+                                    onBlur: zodFieldValidator(
+                                        masterlistSchema.shape.middle_name
+                                    ),
+                                }}
+                            >
+                                {(field) => (
+                                    <Field
+                                        data-invalid={!field.state.meta.isValid}
+                                    >
+                                        <FieldLabel htmlFor={field.name}>
+                                            Middle Name
+                                        </FieldLabel>
+
+                                        <InputGroup>
+                                            <InputGroupInput
+                                                id={field.name}
+                                                type="text"
+                                                placeholder="M."
                                                 value={field.state.value}
                                                 onBlur={field.handleBlur}
                                                 onChange={(event) =>
@@ -645,6 +702,36 @@ const MasterlistEditForm = ({
                             )}
                         </form.Subscribe>
                     </FieldGroup>
+
+                    <form.Field
+                        name="address"
+                        validators={{
+                            onBlur: zodFieldValidator(
+                                masterlistSchema.shape.address
+                            ),
+                        }}
+                    >
+                        {(field) => (
+                            <Field
+                                data-invalid={!field.state.meta.isValid}
+                            >
+                                <FieldLabel>Complete Address</FieldLabel>
+
+                                <AddressFields
+                                    idPrefix="edit-address"
+                                    value={field.state.value}
+                                    onChange={field.handleChange}
+                                    onBlur={field.handleBlur}
+                                    disabled={
+                                        updateMasterlistMutation.isPending
+                                    }
+                                    errors={field.state.meta.errors.map(
+                                        (message) => ({ message })
+                                    )}
+                                />
+                            </Field>
+                        )}
+                    </form.Field>
 
                     <DialogFooter className="mt-4">
                         <DialogClose asChild>
