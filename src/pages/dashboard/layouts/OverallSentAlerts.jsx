@@ -43,7 +43,6 @@ const CHANNEL_META = {
 
 const emptyChannels = [
     { key: "email", name: "Email", total: 0, delivered: 0, acked: 0, queued: 0 },
-    { key: "web_push", name: "In-app", total: 0, delivered: 0, acked: 0, queued: 0 },
     { key: "sms", name: "SMS", total: 0, delivered: 0, acked: 0, queued: 0 },
 ];
 
@@ -82,7 +81,7 @@ const OverallSentAlerts = ({ className }) => {
             </CardHeader>
             <Separator />
             <CardContent>
-                <div className="grid grid-cols-3">
+                <div className={cn("grid", channels.length <= 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-3")}>
                     {channels.map((channel, index) => {
                         const Icon = channel.icon;
                         const successRate =
@@ -99,7 +98,7 @@ const OverallSentAlerts = ({ className }) => {
                                     />
                                 )}
 
-                                <div className={cn("w-full", index === 0 ? "pr-5" : index === 2 ? "pl-5" : "px-5")}>
+                                <div className={cn("w-full", index === 0 ? "pr-5" : index === channels.length - 1 ? "pl-5" : "px-5")}>
                                     <div className="mb-4 flex items-center gap-2.5">
                                         <div
                                             className={cn(
