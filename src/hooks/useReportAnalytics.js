@@ -10,6 +10,9 @@ import { getReportAnalyticsData } from "@/services/reportService";
 /**
  * Shared data layer for the admin operator/user report tabs.
  * Each tab owns its own layout and presentation components.
+ *
+ * The `days` window is sent to the server so the query only fetches the
+ * relevant slice of history instead of the entire reports table.
  */
 const useReportAnalytics = (days = 7) => {
     const {
@@ -17,8 +20,8 @@ const useReportAnalytics = (days = 7) => {
         isLoading,
         isError,
     } = useQuery({
-        queryKey: ["reports", "analytics"],
-        queryFn: getReportAnalyticsData,
+        queryKey: ["reports", "analytics", days],
+        queryFn: () => getReportAnalyticsData(days),
         staleTime: 15_000,
         placeholderData: (previousData) => previousData,
     });

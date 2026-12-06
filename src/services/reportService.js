@@ -12,7 +12,9 @@ export const getReportStats = async () => {
     return response.data;
 };
 
-export const getReportAnalyticsData = async () => {
-    const response = await api.get("/admin/reports/analytics");
+export const getReportAnalyticsData = async (days = 30) => {
+    const response = await api.get("/admin/reports/analytics", {
+        params: { days },
+    });
     return response.data;
 };
