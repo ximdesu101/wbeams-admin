@@ -22,7 +22,6 @@ import {
 import {
   Save,
   UserRoundPen,
-  IdCardLanyard,
   UserStar,
   Mail,
 } from "lucide-react";
@@ -64,7 +63,6 @@ const OperatorForm = ({ open, onOpenChange, onSuccess }) => {
 
   const form = useForm({
     defaultValues: {
-      operator_id: "",
       first_name: "",
       last_name: "",
       contact_number: "",
@@ -107,30 +105,7 @@ const OperatorForm = ({ open, onOpenChange, onSuccess }) => {
           </DialogHeader>
           <Separator className="my-3" />
           <FieldGroup>
-            <form.Field
-              name="operator_id"
-              validators={{ onBlur: zodFieldValidator(operatorSchema.shape.operator_id) }}
-            >
-              {(field) => (
-                <Field data-invalid={!field.state.meta.isValid}>
-                  <FieldLabel htmlFor={field.name}>Operator ID Number</FieldLabel>
-                  <InputGroup>
-                    <InputGroupInput
-                      id={field.name}
-                      type="text"
-                      placeholder="26-OP0001"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      disabled={createOperatorMutation.isPending}
-                      aria-invalid={!field.state.meta.isValid}
-                    />
-                    <InputGroupAddon><IdCardLanyard /></InputGroupAddon>
-                  </InputGroup>
-                  <FieldError errors={field.state.meta.errors.map((message) => ({ message }))} />
-                </Field>
-              )}
-            </form.Field>
+            <p className="text-sm text-muted-foreground">Operator ID: OPR-0001 (Auto generated)</p>
 
             <FieldGroup className="grid grid-cols-2">
               <form.Field

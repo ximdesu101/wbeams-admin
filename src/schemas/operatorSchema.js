@@ -1,12 +1,6 @@
 import { z } from "zod";
 
 export const operatorSchema = z.object({
-    operator_id: z
-        .string()
-        .trim()
-        .min(1, "Operator ID is required.")
-        .max(20, "Operator ID must not exceed 20 characters."),
-
     first_name: z
         .string()
         .trim()
