@@ -23,12 +23,13 @@ const loadPsgc = (file) => {
 
 const toCodeName = (item) => {
     if (!item || typeof item !== "object") return null;
-    if (typeof item.code !== "string" || !item.code) return null;
 
-    return {
-        code: item.code,
-        name: typeof item.name === "string" ? item.name : "",
-    };
+    const code = typeof item.code === "string" ? item.code : "";
+    const name = typeof item.name === "string" ? item.name : "";
+
+    if (!code && !name) return null;
+
+    return { code, name };
 };
 
 export const emptyAddress = () => ({
