@@ -8,11 +8,6 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import {
-    InputGroup,
-    InputGroupAddon,
-    InputGroupInput,
-} from "@/components/ui/input-group"
-import {
     Table,
     TableBody,
     TableCell,
@@ -21,13 +16,13 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import TablePagination from "@/components/common/TablePagination"
-import { Search, CircleSlash } from "lucide-react"
+import { CircleSlash } from "lucide-react"
 import { getGeographicSummary } from "@/services/analyticsService"
 
 const GeographicSummary = () => {
     const [allAreas, setAllAreas] = useState([])
     const [loading, setLoading] = useState(true)
-    const [searchInput, setSearchInput] = useState("")
+    const [searchInput] = useState("")
     const [currentPage, setCurrentPage] = useState(1)
 
     const itemsPerPage = 5
@@ -46,11 +41,6 @@ const GeographicSummary = () => {
     const lastPage = Math.max(1, Math.ceil(filteredAreas.length / itemsPerPage))
     const startIndex = (currentPage - 1) * itemsPerPage
     const areas = filteredAreas.slice(startIndex, startIndex + itemsPerPage)
-
-    const handleSearch = (value) => {
-        setSearchInput(value)
-        setCurrentPage(1)
-    }
 
     const handlePageChange = (page) => {
         if (page < 1 || page > lastPage) return

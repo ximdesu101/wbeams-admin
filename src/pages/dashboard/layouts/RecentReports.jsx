@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -10,7 +9,6 @@ import {
 } from "@/components/ui/card";
 import {
     Empty,
-    EmptyContent,
     EmptyDescription,
     EmptyHeader,
     EmptyMedia,
@@ -22,7 +20,6 @@ import {
     MapPin,
     Clock
 } from "lucide-react";
-import api from "@/lib/axios";
 import { useQuery } from "@tanstack/react-query";
 import { getReports } from "@/services/reportService";
 

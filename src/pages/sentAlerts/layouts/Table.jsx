@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
 import { Separator } from "@/components/ui/separator";
 import { Field, FieldGroup } from "@/components/ui/field";
 import {
@@ -29,15 +27,10 @@ import TablePagination from "@/components/common/TablePagination";
 import {
     Search,
     CircleSlash,
-    View,
-    Trash2,
     Loader
 } from "lucide-react";
 import DeleteAlertDialog from "./DeleteAlertDialog";
-import {
-    getAlerts,
-    deleteAlert
-} from "@/services/alertService";
+import { getAlerts } from "@/services/alertService";
 
 const SentAlertTable = () => {
     const [searchInput, setSearchInput] = useState("");
@@ -45,7 +38,6 @@ const SentAlertTable = () => {
     const [severityFilter, setSeverityFilter] = useState("all");
     const [currentPage, setCurrentPage] = useState(1);
 
-    const queryClient = useQueryClient();
 
     useEffect(() => {
         const timeout = setTimeout(() => {

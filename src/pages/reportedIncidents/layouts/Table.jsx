@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
     Field,
@@ -32,7 +30,6 @@ import TablePagination from "@/components/common/TablePagination";
 import {
     Search,
     CircleSlash,
-    View,
     Loader
 } from "lucide-react";
 import { getReports } from "@/services/reportService";

@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
     Card,
     CardHeader,
@@ -16,13 +15,13 @@ import { getEmergencyCategories } from "@/services/EmergencyCategoryService";
 import { getAlertTypes } from "@/services/alertTypeService";
 
 const CardMetrics = () => {
-    const { data: categoriesData, isLoading: categoriesLoading } = useQuery({
+    const { data: categoriesData } = useQuery({
         queryKey: ["emergency-categories"],
         queryFn: getEmergencyCategories,
         staleTime: 30_000,
     });
 
-    const { data: alertTypesData, isLoading: alertTypesLoading } = useQuery({
+    const { data: alertTypesData } = useQuery({
         queryKey: ["alert-types"],
         queryFn: getAlertTypes,
         staleTime: 30_000,
@@ -39,7 +38,6 @@ const CardMetrics = () => {
         ? Math.round((activeCategories.length / categories.length) * 100)
         : 0;
 
-    const isLoading = categoriesLoading || alertTypesLoading;
 
     const metrics = [
         {

@@ -11,15 +11,11 @@ import {
 } from "@/components/ui/avatar";
 import {
     Card,
-    CardAction,
     CardContent,
-    CardDescription,
-    CardFooter,
     CardHeader,
     CardTitle
 } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
-import { formatDate } from "@/lib/formatDate";
 import { getOperator } from "@/services/operatorService";
 import OperatorActivityMatrix from "./details/DetailsDaily";
 import DetailsChart from "./details/DetailsChart";

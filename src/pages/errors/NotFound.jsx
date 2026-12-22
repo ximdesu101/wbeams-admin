@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { CircleArrowLeft } from 'lucide-react';
 import NotFoundImage from "@/assets/NotFoundImage.png";

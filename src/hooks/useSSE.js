@@ -22,10 +22,12 @@ export function useSSE({
   const tokenRef = useRef(token);
   const getTokenRef = useRef(getToken);
 
-  onUpdateRef.current = onUpdate;
-  onErrorRef.current = onError;
-  tokenRef.current = token;
-  getTokenRef.current = getToken;
+  useEffect(() => {
+    onUpdateRef.current = onUpdate;
+    onErrorRef.current = onError;
+    tokenRef.current = token;
+    getTokenRef.current = getToken;
+  }, [onUpdate, onError, token, getToken]);
 
   useEffect(() => {
     if (!endpoint || !enabled) {
@@ -173,7 +175,7 @@ export function useSSE({
       setIsConnected(false);
       setIsReconnecting(false);
     };
-  }, [endpoint, enabled]);
+  }, [endpoint, enabled, initialBackoff, maxBackoff, reconnectAttempts]);
 
   return {
     isConnected,

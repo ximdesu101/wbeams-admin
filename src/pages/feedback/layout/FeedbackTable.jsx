@@ -101,21 +101,16 @@ const FeedbackTable = () => {
         },
     });
 
-    const items = data?.data ?? [];
+    const items = useMemo(() => data?.data ?? [], [data?.data]);
     const total = data?.meta?.total ?? items.length;
 
     const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const safePage = Math.min(currentPage, lastPage);
 
     const pageItems = useMemo(() => {
-        const start = (currentPage - 1) * PAGE_SIZE;
+        const start = (safePage - 1) * PAGE_SIZE;
         return items.slice(start, start + PAGE_SIZE);
-    }, [items, currentPage]);
-
-    useEffect(() => {
-        if (currentPage > lastPage) {
-            setCurrentPage(1);
-        }
-    }, [lastPage, currentPage]);
+    }, [items, safePage]);
 
     const handlePageChange = (page) => {
         if (page < 1 || page > lastPage) return;
@@ -125,12 +120,12 @@ const FeedbackTable = () => {
     const pageNumbers = useMemo(() => {
         const pages = [];
         const maxVisible = 5;
-        let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+        let start = Math.max(1, safePage - Math.floor(maxVisible / 2));
         let end = Math.min(lastPage, start + maxVisible - 1);
         start = Math.max(1, end - maxVisible + 1);
         for (let i = start; i <= end; i++) pages.push(i);
         return pages;
-    }, [currentPage, lastPage]);
+    }, [safePage, lastPage]);
 
     const renderRating = (item) => {
         if (item.type === "alert") {
@@ -324,7 +319,7 @@ const FeedbackTable = () => {
                         <div className="text-muted-foreground flex-1 text-sm">
                             {total === 0
                                 ? "No results"
-                                : `Page ${currentPage} of ${lastPage} · ${total} total`}
+                                : `Page ${safePage} of ${lastPage} · ${total} total`}
                         </div>
 
                         <div>
@@ -333,10 +328,10 @@ const FeedbackTable = () => {
                                     <PaginationItem>
                                         <PaginationPrevious
                                             onClick={() =>
-                                                handlePageChange(currentPage - 1)
+                                                handlePageChange(safePage - 1)
                                             }
                                             className={
-                                                currentPage === 1
+                                                safePage === 1
                                                     ? "pointer-events-none opacity-50"
                                                     : "cursor-pointer"
                                             }
@@ -346,7 +341,7 @@ const FeedbackTable = () => {
                                     {pageNumbers.map((page) => (
                                         <PaginationItem key={page}>
                                             <PaginationLink
-                                                isActive={currentPage === page}
+                                                isActive={safePage === page}
                                                 onClick={() =>
                                                     handlePageChange(page)
                                                 }
@@ -360,10 +355,10 @@ const FeedbackTable = () => {
                                     <PaginationItem>
                                         <PaginationNext
                                             onClick={() =>
-                                                handlePageChange(currentPage + 1)
+                                                handlePageChange(safePage + 1)
                                             }
                                             className={
-                                                currentPage === lastPage
+                                                safePage === lastPage
                                                     ? "pointer-events-none opacity-50"
                                                     : "cursor-pointer"
                                             }

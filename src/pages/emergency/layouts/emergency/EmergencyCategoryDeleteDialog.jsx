@@ -13,7 +13,6 @@ import {
     AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 import {
-    Siren,
     CircleAlert
 } from "lucide-react";
 import { deleteEmergencyCategory } from "@/services/EmergencyCategoryService";

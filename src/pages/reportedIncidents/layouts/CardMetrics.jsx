@@ -15,7 +15,7 @@ import {
 import { getReportStats } from "@/services/reportService";
 
 const CardMetrics = () => {
-    const { data, isError } = useQuery({
+    const { data } = useQuery({
         queryKey: ["report-stats"],
         queryFn: getReportStats,
         onError: () => toast.error("Failed to load report metrics."),

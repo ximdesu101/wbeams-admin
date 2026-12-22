@@ -1,19 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
     LayoutDashboard,
     Users,
-    FileUp,
     Logs,
-    RouteOff,
-    FolderSync,
-    ShieldCheck,
     Activity,
     UserRoundCog,
     ChartNoAxesCombined,
     Settings2,
-    LogOut,
-    Loader2,
     BellElectric,
     MessagesSquare
 } from "lucide-react";
