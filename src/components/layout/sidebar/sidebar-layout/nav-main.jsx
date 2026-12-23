@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react"
+import { ChevronRight } from "lucide-react";
+import { prefetchRoute } from "@/route/routePrefetch";
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
-} from '@/components/ui/collapsible'
+} from "@/components/ui/collapsible";
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -14,9 +15,10 @@ import {
     SidebarMenuSub,
     SidebarMenuSubButton,
     SidebarMenuSubItem,
-} from '@/components/ui/sidebar'
+} from "@/components/ui/sidebar";
 
 export function NavMain({ items }) {
+    const handlePrefetch = (url) => () => prefetchRoute(url);
     return (
         <SidebarGroup>
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
@@ -42,7 +44,11 @@ export function NavMain({ items }) {
                                         {item.items.map((subItem) => (
                                             <SidebarMenuSubItem key={subItem.title}>
                                                 <SidebarMenuSubButton asChild>
-                                                    <Link to={subItem.url}>
+                                                    <Link
+                                                        to={subItem.url}
+                                                        onMouseEnter={handlePrefetch(subItem.url)}
+                                                        onFocus={handlePrefetch(subItem.url)}
+                                                    >
                                                         <span>{subItem.title}</span>
                                                     </Link>
                                                 </SidebarMenuSubButton>
@@ -55,7 +61,11 @@ export function NavMain({ items }) {
                     ) : (
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton asChild tooltip={item.title}>
-                                <Link to={item.url}>
+                                <Link
+                                    to={item.url}
+                                    onMouseEnter={handlePrefetch(item.url)}
+                                    onFocus={handlePrefetch(item.url)}
+                                >
                                     {item.icon && <item.icon />}
                                     <span>{item.title}</span>
                                 </Link>

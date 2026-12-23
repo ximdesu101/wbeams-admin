@@ -1,29 +1,31 @@
 import { createBrowserRouter } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import App from "@/App";
-import Login from "@/pages/auth/LoginForm";
 import Sidebar from "@/components/layout/sidebar/Sidebar";
 import Logout from "@/pages/auth/Logout";
-import NotFound from "@/pages/errors/NotFound";
 import PageLoader from "@/components/common/PageLoader";
 
 import AuthProtector from "@/route/guard/AuthProtector";
+import { routeImports } from "@/route/routePrefetch";
 
-const Dashboard = lazy(() => import("@/pages/dashboard/Dashboard"));
-const Emergency = lazy(() => import("@/pages/emergency/Emergency"));
-const SentAlerts = lazy(() => import("@/pages/sentAlerts/SentAlerts"));
-const ReportedIncidents = lazy(() => import("@/pages/reportedIncidents/ReportedIncidents"));
-const AlertForm = lazy(() => import("@/pages/emergency/layouts/alert/AlertForm"));
-const Recipients = lazy(() => import("@/pages/users/recipient/Recipients"));
-const Masterlist = lazy(() => import("@/pages/users/masterlist/Masterlist"));
-const MasterlistForm = lazy(() => import("@/pages/users/masterlist/layouts/MasterlistForm"));
-const Operator = lazy(() => import("@/pages/operator/Operator"));
-const OperatorDetails = lazy(() => import("@/pages/operator/layouts/OperatorDetails"));
-const Analytics = lazy(() => import("@/pages/analytics/Analytics"));
-const Feedback = lazy(() => import("@/pages/feedback/Feedback"));
-const UserLogs = lazy(() => import("@/pages/audits/UserLogs"));
-const Settings = lazy(() => import("@/pages/settings/Settings"));
-const AccessRequestTable = lazy(() => import("@/pages/notification/AccessRequestTable"));
+const Login = lazy(() => import("@/pages/auth/LoginForm"));
+const NotFound = lazy(() => import("@/pages/errors/NotFound"));
+
+const Dashboard = lazy(routeImports.dashboard);
+const Emergency = lazy(routeImports.emergency);
+const SentAlerts = lazy(routeImports.sentAlerts);
+const ReportedIncidents = lazy(routeImports.reportedIncidents);
+const AlertForm = lazy(routeImports.alertForm);
+const Recipients = lazy(routeImports.recipients);
+const Masterlist = lazy(routeImports.masterlist);
+const MasterlistForm = lazy(routeImports.masterlistForm);
+const Operator = lazy(routeImports.operator);
+const OperatorDetails = lazy(routeImports.operatorDetails);
+const Analytics = lazy(routeImports.analytics);
+const Feedback = lazy(routeImports.feedback);
+const UserLogs = lazy(routeImports.userLogs);
+const Settings = lazy(routeImports.settings);
+const AccessRequestTable = lazy(routeImports.accessRequests);
 
 const withSuspense = (Component) => (
     <Suspense fallback={<PageLoader />}>
@@ -38,7 +40,7 @@ export const router = createBrowserRouter([
         children: [
             {
                 index: true,
-                element: <Login />
+                element: withSuspense(Login)
             },
         ],
     },
@@ -94,6 +96,6 @@ export const router = createBrowserRouter([
     },
     {
         path: "*",
-        element: <NotFound />
+        element: withSuspense(NotFound)
     },
 ]);

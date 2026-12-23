@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "@tanstack/react-form";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
@@ -27,27 +27,33 @@ import {
     TooltipContent,
     TooltipTrigger
 } from "@/components/ui/tooltip";
-import { 
-    Mail, 
-    Lock, 
-    Eye, 
-    EyeOff 
+import {
+    Mail,
+    Lock,
+    Eye,
+    EyeOff
 } from "lucide-react";
-import useDocumentTitle from "@/hooks/useDocumentTitle"
+import useDocumentTitle from "@/hooks/useDocumentTitle";
 import LoginImage from "@/assets/LoginImage.png";
-import { Tiles } from "@/components/styles/background/tiles";
+const Tiles = lazy(() =>
+    import("@/components/styles/background/tiles").then((module) => ({ default: module.Tiles })),
+);
 import { LoginSchema } from "@/schemas/authSchema";
 import { zodFieldValidator } from "@/lib/validators";
 import { AdminLogin } from "@/services/authService";
+import { getDashboardSummary } from "@/services/dashboardService";
+import { prefetchRoute } from "@/route/routePrefetch";
 
 const LoginForm = ({ className, ...props }) => {
-    useDocumentTitle("NwSSU Alers | Login")
+    useDocumentTitle("NwSSU Alers | Login");
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         const token = localStorage.getItem("token");
         if (token) {
+            prefetchRoute("/dashboard");
             navigate("/dashboard", { replace: true });
         }
     }, [navigate]);
@@ -57,6 +63,12 @@ const LoginForm = ({ className, ...props }) => {
         onSuccess: (data) => {
             localStorage.setItem("token", data.token);
             localStorage.setItem("admin", JSON.stringify(data.admin));
+            prefetchRoute("/dashboard");
+            void queryClient.prefetchQuery({
+                queryKey: ["dashboard-summary"],
+                queryFn: getDashboardSummary,
+                staleTime: 60_000,
+            });
             navigate("/dashboard", { replace: true });
         },
         onError: (err) => {
@@ -105,7 +117,9 @@ const LoginForm = ({ className, ...props }) => {
             {...props}
         >
             <div className="absolute inset-0 z-0">
-                <Tiles rows={50} cols={50} />
+                <Suspense fallback={null}>
+                    <Tiles rows={50} cols={50} />
+                </Suspense>
             </div>
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted/80 p-6 md:p-10 z-10">
                 <div className="w-full max-w-sm md:max-w-4xl">

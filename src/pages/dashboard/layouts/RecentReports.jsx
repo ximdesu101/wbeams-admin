@@ -20,18 +20,11 @@ import {
     MapPin,
     Clock
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { getReports } from "@/services/reportService";
 
-function RecentReports() {
+function RecentReports({ reports = [] }) {
     const navigate = useNavigate();
 
-    const { data } = useQuery({
-        queryKey: ["recent-reports"],
-        queryFn: () => getReports(1, "", { per_page: 2 }),
-    });
-
-    const recentAlerts = data?.data ?? [];
+    const recentAlerts = reports;
 
     return (
         <Card>

@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import {
     Card,
     CardContent,
@@ -10,24 +9,12 @@ import {
     MessageSquareWarning,
     ClockAlert
 } from "lucide-react";
-import { getAlertStats } from "@/services/alertService";
-import { getReportStats } from "@/services/reportService";
 
-function CardMetrics() {
-    const { data: alertStats } = useQuery({
-        queryKey: ["alert-stats"],
-        queryFn: getAlertStats,
-    });
-
-    const { data: reportStats } = useQuery({
-        queryKey: ["report-stats"],
-        queryFn: getReportStats,
-    });
-
+function CardMetrics({ alertStats, reportStats }) {
     const counts = {
-        alerts: alertStats?.data?.total ?? 0,
-        reports: reportStats?.data?.total ?? 0,
-        pendingReports: reportStats?.data?.pending ?? 0,
+        alerts: alertStats?.total ?? 0,
+        reports: reportStats?.total ?? 0,
+        pendingReports: reportStats?.pending ?? 0,
     };
 
     const metrics = [

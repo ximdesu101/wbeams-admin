@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { useQuery } from "@tanstack/react-query";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -9,13 +8,12 @@ import {
     CardTitle,
     CardDescription
 } from "@/components/ui/card";
-import { 
-    CheckCircle2, 
-    Mail, 
-    Bell, 
+import {
+    CheckCircle2,
+    Mail,
+    Bell,
     MessageSquare
 } from "lucide-react";
-import { getDispatchStats } from "@/services/alertService";
 
 const CHANNEL_META = {
     email: {
@@ -46,14 +44,9 @@ const emptyChannels = [
     { key: "sms", name: "SMS", total: 0, delivered: 0, acked: 0, queued: 0 },
 ];
 
-const OverallSentAlerts = ({ className }) => {
-    const { data, isLoading, isError } = useQuery({
-        queryKey: ["dispatch-stats"],
-        queryFn: getDispatchStats,
-    });
-
-    const channelsRaw = data?.data?.channels ?? emptyChannels;
-    const totalMessages = data?.data?.total_messages ?? 0;
+const OverallSentAlerts = ({ className, dispatchStats, isLoading = false, isError = false }) => {
+    const channelsRaw = dispatchStats?.channels ?? emptyChannels;
+    const totalMessages = dispatchStats?.total_messages ?? 0;
 
     const channels = channelsRaw.map((ch) => {
         const meta = CHANNEL_META[ch.key] ?? CHANNEL_META.email;

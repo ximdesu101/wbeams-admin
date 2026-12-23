@@ -20,19 +20,12 @@ import {
     MapPin,
     Clock,
     MessageSquareWarning
-} from 'lucide-react';
-import { useQuery } from "@tanstack/react-query";
-import { getAlerts } from "@/services/alertService";
+} from "lucide-react";
 
-function RecentSentAlerts() {
+function RecentSentAlerts({ alerts = [] }) {
     const navigate = useNavigate();
 
-    const { data } = useQuery({
-        queryKey: ["recent-alerts"],
-        queryFn: () => getAlerts(1, "", { per_page: 2 }),
-    });
-
-    const recentAlerts = data?.data ?? [];
+    const recentAlerts = alerts;
 
     return (
         <Card>
