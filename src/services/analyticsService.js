@@ -2,6 +2,11 @@ import api from "@/lib/axios";
 
 const base = "/admin/analytics";
 
+export const getAlertsAnalyticsSummary = async () => {
+    const response = await api.get(`${base}/alerts-summary`);
+    return response.data;
+};
+
 export const getAlertChannel = async () => {
     const response = await api.get(`${base}/alert-channel`);
     return response.data;

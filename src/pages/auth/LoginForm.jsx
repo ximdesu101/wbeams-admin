@@ -34,7 +34,7 @@ import {
     EyeOff
 } from "lucide-react";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
-import LoginImage from "@/assets/LoginImage.png";
+import LoginImage from "@/assets/LoginImage.webp";
 const Tiles = lazy(() =>
     import("@/components/styles/background/tiles").then((module) => ({ default: module.Tiles })),
 );

@@ -32,6 +32,14 @@ export function useAdminSSE({ enabled = true } = {}) {
                 queryClient.invalidateQueries({ queryKey });
             });
         },
+        onReconnect: () => {
+            Object.values(ADMIN_CHANNEL_QUERY_KEYS)
+                .flat()
+                .forEach((queryKey) => {
+                    queryClient.invalidateQueries({ queryKey });
+                });
+            queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+        },
         onError: (error) => {
             if (error.status === 401) {
                 toast.error("Session expired. Please login again.");

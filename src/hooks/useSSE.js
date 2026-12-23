@@ -8,6 +8,7 @@ export function useSSE({
   getToken,
   onUpdate,
   onError,
+  onReconnect,
   enabled = true,
   reconnectAttempts = Infinity,
   initialBackoff = 1000,
@@ -19,27 +20,52 @@ export function useSSE({
 
   const onUpdateRef = useRef(onUpdate);
   const onErrorRef = useRef(onError);
+  const onReconnectRef = useRef(onReconnect);
   const tokenRef = useRef(token);
   const getTokenRef = useRef(getToken);
 
   useEffect(() => {
     onUpdateRef.current = onUpdate;
     onErrorRef.current = onError;
+    onReconnectRef.current = onReconnect;
     tokenRef.current = token;
     getTokenRef.current = getToken;
-  }, [onUpdate, onError, token, getToken]);
+  }, [onUpdate, onError, onReconnect, token, getToken]);
 
   useEffect(() => {
     if (!endpoint || !enabled) {
       return;
     }
 
-    const controller = new AbortController();
-
+    let disposed = false;
+    let controller = null;
     let reconnectTimer = null;
     let retryCount = 0;
+    let wasPausedByVisibility = false;
+
+    const clearReconnectTimer = () => {
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+    };
+
+    const abortActive = () => {
+      if (controller) {
+        controller.abort();
+        controller = null;
+      }
+    };
 
     const connect = async () => {
+      if (disposed || document.visibilityState === "hidden") {
+        return;
+      }
+
+      abortActive();
+      const activeController = new AbortController();
+      controller = activeController;
+
       try {
         const authToken =
           tokenRef.current ??
@@ -58,7 +84,7 @@ export function useSSE({
             Accept: "text/event-stream",
             "Cache-Control": "no-cache",
           },
-          signal: controller.signal,
+          signal: activeController.signal,
         });
 
         if (!response.ok) {
@@ -76,6 +102,11 @@ export function useSSE({
         setIsConnected(true);
         setIsReconnecting(false);
         setLastError(null);
+
+        if (wasPausedByVisibility) {
+          wasPausedByVisibility = false;
+          onReconnectRef.current?.();
+        }
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -126,11 +157,11 @@ export function useSSE({
           }
         }
 
-        if (!controller.signal.aborted) {
+        if (!activeController.signal.aborted && !disposed && document.visibilityState !== "hidden") {
           throw new Error("SSE connection closed.");
         }
       } catch (error) {
-        if (controller.signal.aborted) {
+        if (activeController.signal.aborted || disposed || document.visibilityState === "hidden") {
           return;
         }
 
@@ -159,18 +190,33 @@ export function useSSE({
 
         retryCount++;
 
+        clearReconnectTimer();
         reconnectTimer = setTimeout(connect, delay);
       }
     };
 
-    connect();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        wasPausedByVisibility = true;
+        clearReconnectTimer();
+        abortActive();
+        setIsConnected(false);
+        setIsReconnecting(false);
+      } else {
+        retryCount = 0;
+        clearReconnectTimer();
+        void connect();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    void connect();
 
     return () => {
-      controller.abort();
-
-      if (reconnectTimer) {
-        clearTimeout(reconnectTimer);
-      }
+      disposed = true;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      abortActive();
+      clearReconnectTimer();
 
       setIsConnected(false);
       setIsReconnecting(false);

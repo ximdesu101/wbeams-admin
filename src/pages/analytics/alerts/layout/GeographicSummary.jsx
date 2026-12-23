@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Separator } from "@/components/ui/separator"
 import {
     Card,
@@ -17,22 +17,14 @@ import {
 } from "@/components/ui/table"
 import TablePagination from "@/components/common/TablePagination"
 import { CircleSlash } from "lucide-react"
-import { getGeographicSummary } from "@/services/analyticsService"
 
-const GeographicSummary = () => {
-    const [allAreas, setAllAreas] = useState([])
-    const [loading, setLoading] = useState(true)
+const GeographicSummary = ({ data, isLoading = false }) => {
+    const allAreas = Array.isArray(data) ? data : []
+    const loading = isLoading
     const [searchInput] = useState("")
     const [currentPage, setCurrentPage] = useState(1)
 
     const itemsPerPage = 5
-
-    useEffect(() => {
-        getGeographicSummary()
-            .then((res) => setAllAreas(res.data))
-            .catch(() => setAllAreas([]))
-            .finally(() => setLoading(false))
-    }, [])
 
     const filteredAreas = allAreas.filter((area) =>
         area.area.toLowerCase().includes(searchInput.toLowerCase())

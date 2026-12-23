@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis } from "recharts"
 
 import {
@@ -15,7 +14,6 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart"
-import { getAcknowledgeVia } from "@/services/analyticsService"
 
 const chartConfig = {
     acknowledged: {
@@ -24,16 +22,9 @@ const chartConfig = {
     },
 }
 
-const AcknowledgeVia = () => {
-    const [chartData, setChartData] = useState([])
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        getAcknowledgeVia()
-            .then((res) => setChartData(res.data))
-            .catch(() => setChartData([]))
-            .finally(() => setLoading(false))
-    }, [])
+const AcknowledgeVia = ({ data, isLoading = false }) => {
+    const chartData = Array.isArray(data) ? data : []
+    const loading = isLoading
 
     return (
         <Card>

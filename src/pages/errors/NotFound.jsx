@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { CircleArrowLeft } from 'lucide-react';
-import NotFoundImage from "@/assets/NotFoundImage.png";
+import NotFoundImage from "@/assets/NotFoundImage.webp";
 
 const NotFound = () => {
     return (

@@ -87,10 +87,10 @@ export const getCities = async (provinceCode, regionCode) => {
 };
 
 export const getBarangays = async (parentCode) => {
-    if (!parentCode) return [];
+    if (!parentCode || !/^\d+$/.test(String(parentCode))) return [];
 
-    const barangays = await loadPsgc("barangays");
-    return barangays.filter((barangay) => barangay.parentCode === parentCode);
+    const barangays = await loadPsgc(`barangays/${parentCode}`);
+    return barangays;
 };
 
 export const formatAddress = (address) => {

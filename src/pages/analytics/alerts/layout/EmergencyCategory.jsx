@@ -13,22 +13,14 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart"
-import { getEmergencyCategory } from "@/services/analyticsService"
 
 const chartConfig = {
     alerts: { label: "Alerts" },
 }
 
-export function EmergencyCategory() {
-    const [chartData, setChartData] = React.useState([])
-    const [loading, setLoading] = React.useState(true)
-
-    React.useEffect(() => {
-        getEmergencyCategory()
-            .then((res) => setChartData(res.data))
-            .catch(() => setChartData([]))
-            .finally(() => setLoading(false))
-    }, [])
+export function EmergencyCategory({ data, isLoading = false }) {
+    const chartData = React.useMemo(() => (Array.isArray(data) ? data : []), [data])
+    const loading = isLoading
 
     const totalAlerts = React.useMemo(
         () => chartData.reduce((acc, curr) => acc + curr.alerts, 0),

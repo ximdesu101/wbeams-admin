@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import {
     Clock3,
     CheckCircle2,
@@ -12,7 +11,6 @@ import {
     CardTitle,
     CardContent,
 } from "@/components/ui/card"
-import { getResponseMetrics } from "@/services/analyticsService"
 
 const metricConfig = [
     { key: "avg_response_time",    title: "Average Response Time",       icon: Clock3       },
@@ -21,16 +19,9 @@ const metricConfig = [
     { key: "avg_delivery_time",    title: "Average Alert Delivery Time", icon: Zap          },
 ]
 
-const ResponseMetrics = () => {
-    const [metrics, setMetrics] = useState(null)
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        getResponseMetrics()
-            .then((res) => setMetrics(res.data))
-            .catch(() => setMetrics(null))
-            .finally(() => setLoading(false))
-    }, [])
+const ResponseMetrics = ({ data, isLoading = false }) => {
+    const metrics = data ?? null
+    const loading = isLoading
 
     const getValue = (key) => {
         if (loading || metrics === null) return "—"

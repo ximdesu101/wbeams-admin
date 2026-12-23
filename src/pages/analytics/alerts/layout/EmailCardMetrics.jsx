@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import {
     Mail,
     CheckCircle2,
@@ -13,7 +12,6 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
-import { getEmailMetrics } from "@/services/analyticsService"
 
 const metricConfig = [
     { key: "sent",          title: "Emails Sent",     icon: Mail            },
@@ -24,16 +22,9 @@ const metricConfig = [
     { key: "failure_rate",  title: "Failure Rate",     icon: TrendingDown, pct: true },
 ]
 
-const EmailCardMetrics = () => {
-    const [metrics, setMetrics] = useState(null)
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        getEmailMetrics()
-            .then((res) => setMetrics(res.data))
-            .catch(() => setMetrics(null))
-            .finally(() => setLoading(false))
-    }, [])
+const EmailCardMetrics = ({ data, isLoading = false }) => {
+    const metrics = data ?? null
+    const loading = isLoading
 
     const formatValue = (config) => {
         if (loading || metrics === null) return "—"

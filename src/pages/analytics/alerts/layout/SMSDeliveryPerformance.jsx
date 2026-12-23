@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import {
@@ -15,7 +14,6 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart"
-import { getSmsDeliveryPerformance } from "@/services/analyticsService"
 
 const chartConfig = {
     sent: {
@@ -32,16 +30,9 @@ const chartConfig = {
     },
 }
 
-const SMSDeliveryPerformance = () => {
-    const [chartData, setChartData] = useState([])
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        getSmsDeliveryPerformance()
-            .then((res) => setChartData(res.data))
-            .catch(() => setChartData([]))
-            .finally(() => setLoading(false))
-    }, [])
+const SMSDeliveryPerformance = ({ data, isLoading = false }) => {
+    const chartData = Array.isArray(data) ? data : []
+    const loading = isLoading
 
     return (
         <Card>

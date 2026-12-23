@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import { GitCommitVertical } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
 
@@ -16,7 +15,6 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart"
-import { getAlertChannel } from "@/services/analyticsService"
 
 const chartConfig = {
     inApp: { label: "In-App", color: "var(--chart-1)" },
@@ -48,16 +46,9 @@ const renderChannelDot =
         )
     }
 
-const AlertChannel = () => {
-    const [chartData, setChartData] = useState([])
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        getAlertChannel()
-            .then((res) => setChartData(res.data))
-            .catch(() => setChartData([]))
-            .finally(() => setLoading(false))
-    }, [])
+const AlertChannel = ({ data, isLoading = false }) => {
+    const chartData = Array.isArray(data) ? data : []
+    const loading = isLoading
 
     return (
         <Card>
